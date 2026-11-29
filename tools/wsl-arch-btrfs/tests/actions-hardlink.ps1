@@ -20,9 +20,9 @@ $who=[Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::
 if(!$who.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){throw 'Hosted administrator token required'}
 if([IO.DriveInfo]::new('C:\').DriveFormat -ne 'NTFS'){throw 'NTFS required'}
 $trial=Join-Path $Base 'alias-trial'
-$userDirectory=Join-Path $trial 'user-data'
-$movedDirectory=Join-Path $trial 'user-data-original'
-$referenceDirectory=Join-Path $trial 'fixed-reference'
+$userDirectory=Join-Path $trial 'user data Mobile Devices'
+$movedDirectory=Join-Path $trial 'user data original'
+$referenceDirectory=Join-Path $trial 'fixed reference'
 $source=Join-Path $Base 'conversion/arch-data.vhdx'
 $data=Join-Path $userDirectory 'arch-data.vhdx'
 $movedData=Join-Path $movedDirectory 'arch-data.vhdx'
