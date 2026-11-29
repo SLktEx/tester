@@ -30,6 +30,11 @@
 新規の小さな一時ファイルだけを使い、共有データの変更と親フォルダー置換後の参照維持がPASS。
 VHDX/WSL/ACLを変更する試験ではなく、attachや権限の証明には代用しない。
 
+`tests/actions-hardlink.ps1` には、独立GitHub-hosted runnerの新規コピーだけで、
+NTFS file IDの一致、ユーザー側親pathの置換、固定hard linkからの実VHDX attach、
+Arch起動・新規session、救援・detach、原本VHDX/rawのhash保全を測る実験を用意した。
+ローカル実行は拒否する。保護領域や永続taskはこの実験では作らず、権限の証明と分ける。
+
 ## 作業の停止点
 
 ProgramDataへの旧「VHDX保護コピー＋固定task」登録は、自動承認レビューに2回拒否された。

@@ -57,6 +57,10 @@ jobs:
         timeout-minutes: 8
         shell: pwsh
         run: '& "$env:ARCHBTRFS_CI_BASE/project/tests/actions-lifecycle.ps1" -Base $env:ARCHBTRFS_CI_BASE -Apply'
+      - name: Attach a VHDX through a fixed hard link after user-path replacement
+        timeout-minutes: 5
+        shell: pwsh
+        run: '& "$env:ARCHBTRFS_CI_BASE/project/tests/actions-hardlink.ps1" -Base $env:ARCHBTRFS_CI_BASE -Apply'
       - name: Preserve diagnostics (never upload images, rootfs, or private keys)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
