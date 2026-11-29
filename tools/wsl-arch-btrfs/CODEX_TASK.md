@@ -12,10 +12,11 @@
 6. 常用コマンドを `wsl -d ArchBtrfs-Clean` のままにできるかをまず検証。原理的に同じターミナルへの自動再接続が不可能なら、Windows Terminalのプロファイル用起動スクリプトなど**最小の操作変更**で成立させ、制約を正確に説明する。
 
 ## 既存実装
-- `docs/vhdx-two-stage.md` が現状の未実機検証設計。
-- `scripts/Register-MountTask.ps1` などのタスク登録・起動・監視用の実験スクリプトがある。
-- `scripts/mount.archbtrfs` と `scripts/Find-ArchVhdxDevice.sh` が接続済みVHDXへの切り替え処理。
-- `scripts/Start-TwoStage.ps1` はWindows側から起動/接続要求/停止/再起動する実験版。
+- `docs/vhdx-two-stage.md` と検証記録を参照する。従来fixtureの実WSL試験は成功済みだが、完成setupと別Clean再現は未完了。
+- `scripts/Register-MountTask.ps1` と `scripts/Start-TwoStage.ps1` は未実装。過去の依頼書の記載を実装済みという根拠にしない。
+- `scripts/mount.archbtrfs` は明示VHDX modeで `mount.archbtrfs-vhdx` に委譲し、`Find-ArchVhdxDevice.sh` で接続済みdiskを照合する。抽出したhelperのnative CI結果は従来fixtureの結果と区別する。
+- Windows側は `Vhdx-State.ps1` の注入可能な制御部と `Native-Process.ps1` の期限・排他があり、production OS adapterは未実装。
+- 保存先は各ユーザーの `%USERPROFILE%\Downloads\Mobile Devices` へ変更要望あり。`docs/vhdx-per-user-storage.md` の停止点を優先し、旧ProgramDataコピー登録を再実行しない。
 - 元の早期 `pivot_root`、`/etc/wsl.conf` bind共有、WSL環境継承ロジックを壊さない。
 
 ## まずやること
