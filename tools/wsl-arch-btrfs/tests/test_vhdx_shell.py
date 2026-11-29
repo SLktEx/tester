@@ -115,6 +115,7 @@ source "$1" "$2"
         scripts = sorted(ROOT.rglob('*.sh')) + [ROOT/'scripts/mount.archbtrfs', ROOT/'scripts/mount.archbtrfs-vhdx', ROOT/'tests/fixtures/mount.archbtrfs-vhdx']
         for script in scripts:
             with self.subTest(script=script.name):
+                self.assertNotIn(b'\r',script.read_bytes(),'Linux boot assets must retain LF on Windows checkout')
                 subprocess.run([BASH, '-n', bash_path(script)], check=True, capture_output=True)
 
     def test_mutating_shell_entrypoints_default_to_dry_run(self):
