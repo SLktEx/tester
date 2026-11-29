@@ -2,6 +2,10 @@
 # Called by WSL's synchronous mount -a before the Plan9 server opens "/".
 set -eu
 d=/var/lib/archbtrfs
+# Preserve the original loop path unless VHDX mode was explicitly installed.
+if [ -f "$d/vhdx-mode" ]; then
+    exec /bin/bash "$d/mount.archbtrfs-vhdx"
+fi
 [ -n "${WSL2_DISTRO_NAME:-}" ] || exit 0
 [ "$WSL2_DISTRO_NAME" = "$(cat "$d/name")" ] || exit 1
 [ -f "$(cat "$d/marker")" ] || exit 0
