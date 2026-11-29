@@ -1,6 +1,8 @@
 # VHDX 2段階起動 — 調査と検証前の設計
 
 **状態: 未完成。VHDX起動と復旧はActions・専用Labで実測。完全setupと独立Clean再現は未実施。**
+2026-11-29、ユーザーがユーザー別Downloads配下への保存先変更を指定。
+[新しい保存先の検討と停止点](vhdx-per-user-storage.md)を優先し、旧ProgramDataコピー実験07/09は実行しない。
 最新の[ローカル起動結果](vhdx-local-20261126.md)と[復旧バンドルの実測・制約](vhdx-recovery-bundles.md)を参照。
 従来の `setup.ps1` は raw/loop 専用のまま。VHDXの完成版セットアップとして使わない。
 ZIP内の未検証の登録・起動スクリプトを完成品として追加していない。

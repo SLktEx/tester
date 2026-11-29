@@ -71,7 +71,7 @@ try {
             Invoke-LabWsl -d $name -u root --cd / --exec /bin/bash "$repo/tests/actions-install-pivot.sh" $state.Instance $repo --apply
             Invoke-LabWsl --terminate $name
             $fs=(Invoke-LabWsl -d $name -u root --cd / --exec /usr/bin/findmnt -nro FSTYPE /).Trim()
-            $boot=(Invoke-LabWsl -d $name -u root --cd / --exec /bin/cat /var/lib/archbtrfs/actions-boot-state).Trim()
+            $boot=(Invoke-LabWsl -d $name -u root --cd / --exec /bin/cat /var/lib/archbtrfs/boot-state).Trim()
             if ($fs -ne 'ext4' -or $boot -ne 'missing-vhdx') { throw 'Expected explicit missing-disk Debian fallback' }
             Invoke-LabWsl -d $name -u root --cd / --exec /bin/bash "$repo/tests/rescue.sh" $state.Instance
             Write-Host 'PASS missing VHDX: Debian rescue, no silent loop fallback'

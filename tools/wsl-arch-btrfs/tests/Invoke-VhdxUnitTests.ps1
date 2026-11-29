@@ -16,6 +16,7 @@ try {
     & "$PSScriptRoot/vhdx-state.Tests.ps1"
     & "$PSScriptRoot/native-process.Tests.ps1"
     & "$PSScriptRoot/vhdx-protection.Tests.ps1"
+    & "$PSScriptRoot/hardlink-identity.Tests.ps1" -Apply
     $scripts=Get-ChildItem (Split-Path $PSScriptRoot) -Recurse -Filter '*.ps1'
     foreach ($script in $scripts) {
         $tokens=$null; $errors=$null

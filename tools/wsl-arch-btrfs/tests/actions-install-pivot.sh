@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install experimental fixture only in a fresh hosted Actions guest.
+# Verify reusable helper installation in a fresh hosted Actions guest.
 set -euo pipefail
 instance=${1:?}; repo=${2:?}
 echo "Target: ${WSL_DISTRO_NAME:-unknown} early hook; risk: failed boot; recovery: disable Windows enable marker, restore saved helper"
@@ -9,10 +9,7 @@ echo "Target: ${WSL_DISTRO_NAME:-unknown} early hook; risk: failed boot; recover
 d=/var/lib/archbtrfs
 [[ $(cat "$d/name") == "$WSL_DISTRO_NAME" && $(cat "$d/instance") == "$instance" ]]
 [[ ! -e $(cat "$d/marker") && -z $(losetup -j "$d/arch.img") ]]
-[[ ! -e $d/actions-original-helper && ! -e $d/vhdx-mode ]]
-cp -a /sbin/mount.archbtrfs "$d/actions-original-helper"
-install -m 700 "$repo/scripts/Find-ArchVhdxDevice.sh" "$d/Find-ArchVhdxDevice.sh"
-install -m 755 "$repo/tests/fixtures/mount.archbtrfs-vhdx" /sbin/mount.archbtrfs
-touch "$d/vhdx-mode"
+bash "$repo/scripts/Enable-VhdxMode.sh" "$instance" "$repo" --apply
+bash "$repo/scripts/Enable-VhdxMode.sh" "$instance" "$repo" --apply
 touch "$(cat "$d/marker")"
-echo 'PASS experimental helper installed; original helper and raw retained'
+echo 'PASS reusable helper installed twice; original helper/settings and raw retained'

@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -17,6 +18,35 @@ def bash_path(path):
     return '/' + value[0].lower() + value[2:] if len(value) > 1 and value[1] == ':' else value
 
 class ShellTests(unittest.TestCase):
+    def test_vhdx_boot_guards_and_explicit_missing_disk(self):
+        # Run the real helper with only its metadata directory relocated into a
+        # fixture. Dangerous endpoints are intercepted before any OS operation.
+        original=(ROOT/'scripts/mount.archbtrfs-vhdx').read_text()
+        cases=[('Ubuntu',True,True,1,False),
+               ('ArchBtrfs-Other',True,True,1,False),
+               ('ArchBtrfs-Fake',False,True,1,True),
+               ('ArchBtrfs-Fake',True,False,1,False),
+               ('ArchBtrfs-Fake',True,True,1,True),
+               ('ArchBtrfs-Fake',True,True,4,False)]
+        for name,enabled,mode,probe_rc,success in cases:
+            with self.subTest(name=name,enabled=enabled,mode=mode,probe_rc=probe_rc), tempfile.TemporaryDirectory() as tmp:
+                d=Path(tmp); marker=d/'enabled'; calls=d/'dangerous-call'; bindir=d/'bin'; bindir.mkdir()
+                (d/'name').write_text('ArchBtrfs-Fake\n')
+                (d/'marker').write_text(bash_path(marker)+'\n')
+                (d/'uuid').write_text(UUID+'\n')
+                if enabled: marker.touch()
+                if mode: (d/'vhdx-mode').touch()
+                (d/'Find-ArchVhdxDevice.sh').write_text(f'#!/bin/bash\nexit {probe_rc}\n')
+                for cmd,body in [('findmnt','echo ext4'),('losetup',':'),('mount','echo called > "$DANGER"; exit 99'),('pivot_root','echo called > "$DANGER"; exit 99')]:
+                    stub=bindir/cmd; stub.write_text('#!/bin/bash\n'+body+'\n'); stub.chmod(0o755)
+                helper=d/'helper'; helper.write_text(original.replace('d=/var/lib/archbtrfs','d='+shlex.quote(bash_path(d)),1))
+                env=dict(os.environ,WSL2_DISTRO_NAME=name,DANGER=bash_path(calls),TEST_BIN=bash_path(bindir))
+                p=subprocess.run([BASH,'-c','export PATH="$TEST_BIN:$PATH"; exec bash "$1"','fixture',bash_path(helper)],env=env,capture_output=True,text=True)
+                self.assertEqual(p.returncode==0,success,p.stderr)
+                self.assertFalse(calls.exists(),'boot guard attempted mount/pivot')
+                if name=='ArchBtrfs-Fake' and enabled and mode and probe_rc==1:
+                    self.assertEqual((d/'boot-state').read_text().strip(),'missing-vhdx')
+
     def test_bundle_dry_run_and_invalid_arguments(self):
         script=bash_path(ROOT/'recovery/vhdx-bundle.sh')
         p=subprocess.run([BASH,script,'restore','sample',UUID],capture_output=True,text=True)
@@ -82,7 +112,7 @@ source "$1" "$2"
             self.assertNotEqual(p.returncode,0); self.assertFalse(marker.exists())
 
     def test_shell_syntax(self):
-        scripts = sorted(ROOT.rglob('*.sh')) + [ROOT/'scripts/mount.archbtrfs', ROOT/'tests/fixtures/mount.archbtrfs-vhdx']
+        scripts = sorted(ROOT.rglob('*.sh')) + [ROOT/'scripts/mount.archbtrfs', ROOT/'scripts/mount.archbtrfs-vhdx', ROOT/'tests/fixtures/mount.archbtrfs-vhdx']
         for script in scripts:
             with self.subTest(script=script.name):
                 subprocess.run([BASH, '-n', bash_path(script)], check=True, capture_output=True)
@@ -91,6 +121,7 @@ source "$1" "$2"
         cases = {
             'scripts/prepare.sh': ['repo', 'inputs', 'ArchBtrfs-Fake', 'instance', 'marker'],
             'scripts/finish.sh': ['repo', 'inputs', 'instance'],
+            'scripts/Enable-VhdxMode.sh': ['instance', 'repo'],
             'recovery/snapshot.sh': ['snapshot', 'test', 'instance'],
             'recovery/uninstall.sh': ['instance'],
             'tests/integration.sh': ['instance'],
